@@ -40,9 +40,11 @@ label{display:block;font-weight:600;margin:12px 0 4px}input{width:100%;min-heigh
 <script>
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const DEF_U='https://script.google.com/macros/s/AKfycbynhkHNbrgSu_udQvjj07dXknzKr-mOsLj-Lu0xsU_cWaOaceYRF88u_0UwxVUmVX-6/exec';
 let C={};try{C=JSON.parse(localStorage.getItem('mon_cfg')||'{}')}catch(e){}
+if(C.u!==DEF_U){C.u=DEF_U;try{localStorage.setItem('mon_cfg',JSON.stringify(C))}catch(e){}}
 // 설정 링크(#u=주소&k=열쇠)로 열면 저장하고 주소창에서 지운다
-if(location.hash.length>3){const h=new URLSearchParams(location.hash.slice(1));if(h.get('u')&&h.get('k')){C={u:h.get('u'),k:h.get('k')};localStorage.setItem('mon_cfg',JSON.stringify(C));localStorage.setItem('hy_nolog','1')}history.replaceState(null,'',location.pathname)}
+if(location.hash.length>3){const h=new URLSearchParams(location.hash.slice(1));if(h.get('k')){C={u:DEF_U,k:h.get('k')};localStorage.setItem('mon_cfg',JSON.stringify(C));localStorage.setItem('hy_nolog','1')}history.replaceState(null,'',location.pathname)}
 let R=null,ERR='',AT=0,busy=false;
 const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
@@ -58,19 +60,18 @@ function minutes(rows){if(!rows.length)return 0;const ts=rows.filter(r=>r[2]!=='
 function dayStat(rows){const q=rows.filter(r=>r[2]==='문제');return{min:minutes(rows),n:q.length,ok:q.filter(r=>r[4]==='맞음').length,les:[...new Set(rows.filter(r=>r[2]==='개념').map(r=>r[3]))],dr:rows.filter(r=>r[2]==='드릴'),mk:rows.filter(r=>r[2]==='모의고사'||r[2]==='퀴즈'),card:rows.filter(r=>r[2]==='단어 카드'&&r[4]==='외움').length,fol:rows.filter(r=>r[2]==='따라 읽기').length,last:rows.length?Math.max(...rows.map(r=>r[0])):0}}
 
 function vSetup(msg){
-  app.innerHTML=`<h1>공부 체크</h1><p class="s">국어·영어 앱과 이탈리아 가곡 단어장의 공부 기록을 보는 보호자용 페이지예요.</p>${msg?`<div class="paper err">${msg}</div>`:''}<div class="paper"><p>구글 Apps Script를 배포하고 받은 <b>웹 앱 주소</b>와 <b>읽기 열쇠</b>를 넣어 주세요. 이 휴대폰에만 저장돼요.</p>
-  <label for="u">웹 앱 주소</label><input id="u" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(C.u||'')}">
+  app.innerHTML=`<h1>공부 체크</h1><p class="s">국어·영어 앱과 이탈리아 가곡 단어장의 공부 기록을 보는 보호자용 페이지예요.</p>${msg?`<div class="paper err">${msg}</div>`:''}<div class="paper"><p><b>읽기 열쇠</b>를 넣어 주세요. 이 휴대폰에만 저장돼요.</p>
   <label for="k">읽기 열쇠</label><input id="k" value="${esc(C.k||'')}"><p style="margin-top:14px"><button class="btn p" id="save">저장하고 보기</button></p>
   <p class="s" style="margin:0">저장하면 이 휴대폰에서는 국어·영어·가곡 앱을 열어 봐도 기록이 시트로 가지 않아요. 아이 기록과 섞이지 않게 하기 위해서예요.</p></div>`;
-  $('#save').onclick=()=>{const u=$('#u').value.trim(),k=$('#k').value.trim();if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)||!k)return vSetup('주소는 https://script.google.com/ 으로 시작해야 하고, 열쇠도 넣어야 해요.');C={u,k};localStorage.setItem('mon_cfg',JSON.stringify(C));localStorage.setItem('hy_nolog','1');load()};
+  $('#save').onclick=()=>{const k=$('#k').value.trim();if(!k)return vSetup('열쇠를 넣어 주세요.');C={u:DEF_U,k};localStorage.setItem('mon_cfg',JSON.stringify(C));localStorage.setItem('hy_nolog','1');load()};
 }
 
 async function load(){
   if(!C.u||!C.k)return vSetup();
   if(busy)return;busy=true;
   try{const r=await fetch(C.u+(C.u.includes('?')?'&':'?')+'key='+encodeURIComponent(C.k),{cache:'no-store'});const j=await r.json();
-    if(!j.ok){ERR='열쇠가 맞지 않아요. 연결 설정을 확인해 주세요.'}else{R=j.rows.filter(x=>x[0]>0).sort((a,b)=>a[0]-b[0]);ERR='';AT=Date.now()}}
-  catch(e){ERR='기록을 불러오지 못했어요. 인터넷 연결을 확인하거나, Apps Script 배포의 액세스가 ‘모든 사용자’인지 확인해 주세요.'}
+    if(!j.ok){ERR='읽기 열쇠가 맞지 않아요. 연결 설정에서 열쇠를 다시 넣어 주세요.'}else{R=j.rows.filter(x=>x[0]>0).sort((a,b)=>a[0]-b[0]);ERR='';AT=Date.now()}}
+  catch(e){ERR='기록을 불러오지 못했어요. 인터넷 연결을 확인하고 잠시 뒤 새로고침해 주세요.'}
   busy=false;draw();
 }
 
