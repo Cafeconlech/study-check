@@ -70,7 +70,7 @@ async function load(){
   if(!C.u||!C.k)return vSetup();
   if(busy)return;busy=true;
   try{const r=await fetch(C.u+(C.u.includes('?')?'&':'?')+'key='+encodeURIComponent(C.k),{cache:'no-store'});const j=await r.json();
-    if(!j.ok){ERR='읽기 열쇠가 맞지 않아요. 연결 설정에서 열쇠를 다시 넣어 주세요.'}else{R=j.rows.filter(x=>x[0]>0).sort((a,b)=>a[0]-b[0]);ERR='';AT=Date.now()}}
+    if(!j.ok){ERR='읽기 열쇠가 맞지 않아요. 연결 설정에서 열쇠를 다시 넣어 주세요.'}else{R=j.rows.filter(x=>x[0]>0&&x[2]!=='연결 확인').sort((a,b)=>a[0]-b[0]);ERR='';AT=Date.now()}}
   catch(e){ERR='기록을 불러오지 못했어요. 인터넷 연결을 확인하고 잠시 뒤 새로고침해 주세요.'}
   busy=false;draw();
 }
