@@ -54,7 +54,7 @@ const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'방금':m<60?m+
 const CL=s=>s==='영어'?'en':s==='가곡'?'it':'';const chip=s=>`<span class="chip ${CL(s)}">${esc(s)}</span>`;
 
 /* 공부 시간: 10분 넘게 쉬면 끊어서 묶음마다 (마지막-처음)+1분, 모의고사는 적힌 시간을 더한다 */
-function minutes(rows){if(!rows.length)return 0;const ts=rows.filter(r=>r[2]!=='모의고사'&&r[2]!=='요약').map(r=>r[0]).sort((a,b)=>a-b);let m=0,s=null,p=null;
+function minutes(rows){if(!rows.length)return 0;const ts=rows.filter(r=>!['모의고사','요약','접속','모의고사 푸는 중'].includes(r[2])).map(r=>r[0]).sort((a,b)=>a-b);let m=0,s=null,p=null;
   for(const t of ts){if(p==null||t-p>6e5){if(s!=null)m+=(p-s)/6e4+1;s=t}p=t}if(s!=null)m+=(p-s)/6e4+1;
   rows.filter(r=>r[2]==='모의고사').forEach(r=>{const x=String(r[5]).match(/(\d+)분/);m+=x?+x[1]:0});return Math.round(m)}
 function dayStat(rows){const q=rows.filter(r=>r[2]==='문제');return{min:minutes(rows),n:q.length,ok:q.filter(r=>r[4]==='맞음').length,les:[...new Set(rows.filter(r=>r[2]==='개념').map(r=>r[3]))],dr:rows.filter(r=>r[2]==='드릴'),mk:rows.filter(r=>r[2]==='모의고사'||r[2]==='퀴즈'),card:rows.filter(r=>r[2]==='단어 카드'&&r[4]==='외움').length,fol:rows.filter(r=>r[2]==='따라 읽기').length,last:rows.length?Math.max(...rows.map(r=>r[0])):0}}
@@ -70,7 +70,7 @@ async function load(){
   if(!C.u||!C.k)return vSetup();
   if(busy)return;busy=true;
   try{const r=await fetch(C.u+(C.u.includes('?')?'&':'?')+'key='+encodeURIComponent(C.k),{cache:'no-store'});const j=await r.json();
-    if(!j.ok){ERR='읽기 열쇠가 맞지 않아요. 연결 설정에서 열쇠를 다시 넣어 주세요.'}else{R=j.rows.filter(x=>x[0]>0&&x[2]!=='연결 확인').sort((a,b)=>a[0]-b[0]);ERR='';AT=Date.now()}}
+    if(!j.ok){ERR='읽기 열쇠가 맞지 않아요. 연결 설정에서 열쇠를 다시 넣어 주세요.'}else{R=j.rows.filter(x=>x[0]>0&&x[2]!=='연결 확인'&&['국어','영어','가곡'].includes(x[1])).sort((a,b)=>a[0]-b[0]);ERR='';AT=Date.now()}}
   catch(e){ERR='기록을 불러오지 못했어요. 인터넷 연결을 확인하고 잠시 뒤 새로고침해 주세요.'}
   busy=false;draw();
 }
@@ -97,7 +97,7 @@ function draw(){
   const sks=Object.values(sk).filter(o=>o.t>=3).sort((a,b)=>a.ok/a.t-b.ok/b.t);
   const skill=sks.length?`<table><tr><th>과목</th><th>유형</th><th>정답률</th><th>최근 5번</th></tr>${sks.map(o=>{const r=Math.round(o.ok/o.t*100),r5=o.re.slice(-5);return`<tr><td>${chip(o.s)}</td><td>${esc(o.n)}</td><td class="n"><span class="rate ${r<60?'low':''}">${r}%</span> <small class="s">${o.ok}/${o.t}</small></td><td class="n">${r5.map(x=>x?'○':'△').join(' ')}</td></tr>`}).join('')}</table><p class="s" style="margin:8px 0 0">3번 이상 푼 유형만 보여요. 정답률이 낮은 유형이 위에 있어요. △는 다시 풀 문제예요.</p>`:'<p class="none">문제를 더 풀면 유형별 정답률이 보여요.</p>';
   // 최근 활동
-  const feed=R.slice(-40).reverse().map(r=>`<li><time>${dk(r[0])===tk?hm(r[0]):md(r[0])+' '+hm(r[0])}</time>${chip(r[1])}<span>${esc(r[2])} · ${esc(r[3])}</span><span class="r ${r[4]==='다시'?'again':''}">${esc(r[4])}</span></li>`).join('');
+  const feed=R.filter((r,i)=>r[2]!=='모의고사 푸는 중'||!R.slice(i+1).some(x=>x[2].startsWith('모의고사')&&x[3]===r[3])).slice(-40).reverse().map(r=>`<li><time>${dk(r[0])===tk?hm(r[0]):md(r[0])+' '+hm(r[0])}</time>${chip(r[1])}<span>${esc(r[2])} · ${esc(r[3])}</span><span class="r ${r[4]==='다시'?'again':''}">${esc(r[4])}</span></li>`).join('');
   app.innerHTML=`<div class="top"><h1>공부 체크</h1>${exam?`<span class="tag">${exam}</span>`:''}</div>
   <div class="live"><span class="dot ${live?'on':''}"></span><span>${last?(live?'<b>지금 공부 중</b> · ':'마지막 공부 ')+ago(last[0])+` (${esc(last[1])} ${esc(last[2])})`:'아직 받은 기록이 없어요. 아이 휴대폰에서 앱을 한 번 열어 보세요.'}</span></div>
   <p class="s">${hm(AT)}에 새로 불러옴 · 1분마다 자동으로 새로고침 <button class="btn" id="re" style="min-height:34px;padding:2px 10px;margin-left:6px">지금 새로고침</button></p>
