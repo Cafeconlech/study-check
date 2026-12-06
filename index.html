@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>공부 체크</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e9eeec;--paper:#fff;--ink:#1b2a2a;--sub:#566665;--line:#cbd6d3;--soft:#f2f6f4;--green:#1d5b4c;--on:#fff;--org:#c25e0c;--orgsoft:#fff1e2;--ko:#1d5b4c;--kob:#d9ede4;--en:#3d5a8a;--enb:#e1e8f3}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111a19;--paper:#1a2625;--ink:#e6eeec;--sub:#9fb1ae;--line:#33433f;--soft:#21302e;--green:#7fd0b6;--on:#0e1f1a;--org:#ffb067;--orgsoft:#3a2914;--ko:#8fdcc2;--kob:#1c4337;--en:#b2c5e8;--enb:#2a3750}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
+main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.6rem;margin:0;letter-spacing:-.02em}h2{font-size:1.1rem;margin:28px 0 10px}
+p{margin:0 0 10px}.s{font-size:.875rem;color:var(--sub)}
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px;margin:10px 0}
+.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-weight:600}.btn.p{background:var(--green);border-color:var(--green);color:var(--on)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.live{display:flex;align-items:center;gap:8px;margin:8px 0 2px}.dot{width:10px;height:10px;border-radius:50%;background:var(--sub)}.dot.on{background:#2fae6b;box-shadow:0 0 0 4px #2fae6b33}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.two{grid-template-columns:1fr}}
+.subj{border-top:4px solid var(--ko)}.subj.en{border-top-color:var(--en)}
+.subj h3{margin:0 0 6px;font-size:1.05rem;display:flex;justify-content:space-between;align-items:baseline}
+.big{font-size:2.2rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.big small{font-size:1rem;font-weight:500;color:var(--sub)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:10px;font-size:.94rem}.kv dt{color:var(--sub)}.kv dd{margin:0}
+.none{color:var(--sub);padding:8px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}th{font-weight:600;color:var(--sub);font-size:.85rem}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{display:flex;height:8px;border-radius:3px;overflow:hidden;background:var(--soft);margin-top:4px;min-width:60px}.bar i{display:block;height:100%}
+.chip{display:inline-block;border-radius:12px;padding:0 8px;font-size:.8rem;font-weight:600;background:var(--kob);color:var(--ko);white-space:nowrap}.chip.en{background:var(--enb);color:var(--en)}
+.rate{font-weight:700;font-variant-numeric:tabular-nums}.low{color:var(--org)}
+.feed li{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.92rem;align-items:baseline}.feed li:last-child{border:0}.feed time{flex:none;width:76px;color:var(--sub);font-variant-numeric:tabular-nums;font-size:.85rem}
+.feed .r{margin-left:auto;flex:none;font-weight:600}.feed .r.again{color:var(--org)}
+ul.feed{list-style:none;margin:0;padding:0}
+label{display:block;font-weight:600;margin:12px 0 4px}input{width:100%;min-height:44px;border:1px solid var(--sub);border-radius:6px;background:var(--paper);padding:8px 10px}
+.err{background:var(--orgsoft);border-color:var(--org)}
+.tag{display:inline-block;border-radius:20px;padding:2px 10px;font-size:.85rem;font-weight:600;background:var(--green);color:var(--on)}
+</style></head><body><main id="app"></main>
+<script>
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let C={};try{C=JSON.parse(localStorage.getItem('mon_cfg')||'{}')}catch(e){}
+// 설정 링크(#u=주소&k=열쇠)로 열면 저장하고 주소창에서 지운다
+if(location.hash.length>3){const h=new URLSearchParams(location.hash.slice(1));if(h.get('u')&&h.get('k')){C={u:h.get('u'),k:h.get('k')};localStorage.setItem('mon_cfg',JSON.stringify(C));localStorage.setItem('hy_nolog','1')}history.replaceState(null,'',location.pathname)}
+let R=null,ERR='',AT=0,busy=false;
+const dk=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const md=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()};
+const WD='일월화수목금토';
+const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'방금':m<60?m+'분 전':m<1440?Math.round(m/60)+'시간 전':Math.round(m/1440)+'일 전'};
+const chip=s=>`<span class="chip ${s==='영어'?'en':''}">${esc(s)}</span>`;
+
+/* 공부 시간: 10분 넘게 쉬면 끊어서 묶음마다 (마지막-처음)+1분, 모의고사는 적힌 시간을 더한다 */
+function minutes(rows){if(!rows.length)return 0;const ts=rows.filter(r=>r[2]!=='모의고사'&&r[2]!=='요약').map(r=>r[0]).sort((a,b)=>a-b);let m=0,s=null,p=null;
+  for(const t of ts){if(p==null||t-p>6e5){if(s!=null)m+=(p-s)/6e4+1;s=t}p=t}if(s!=null)m+=(p-s)/6e4+1;
+  rows.filter(r=>r[2]==='모의고사').forEach(r=>{const x=String(r[5]).match(/(\d+)분/);m+=x?+x[1]:0});return Math.round(m)}
+function dayStat(rows){const q=rows.filter(r=>r[2]==='문제');return{min:minutes(rows),n:q.length,ok:q.filter(r=>r[4]==='맞음').length,les:[...new Set(rows.filter(r=>r[2]==='개념').map(r=>r[3]))],dr:rows.filter(r=>r[2]==='드릴'),mk:rows.filter(r=>r[2]==='모의고사'),last:rows.length?Math.max(...rows.map(r=>r[0])):0}}
+
+function vSetup(msg){
+  app.innerHTML=`<h1>공부 체크</h1><p class="s">국어·영어 앱의 공부 기록을 보는 보호자용 페이지예요.</p>${msg?`<div class="paper err">${msg}</div>`:''}<div class="paper"><p>구글 Apps Script를 배포하고 받은 <b>웹 앱 주소</b>와 <b>읽기 열쇠</b>를 넣어 주세요. 이 휴대폰에만 저장돼요.</p>
+  <label for="u">웹 앱 주소</label><input id="u" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(C.u||'')}">
+  <label for="k">읽기 열쇠</label><input id="k" value="${esc(C.k||'')}"><p style="margin-top:14px"><button class="btn p" id="save">저장하고 보기</button></p>
+  <p class="s" style="margin:0">저장하면 이 휴대폰에서는 국어·영어 앱을 열어 봐도 기록이 시트로 가지 않아요. 아이 기록과 섞이지 않게 하기 위해서예요.</p></div>`;
+  $('#save').onclick=()=>{const u=$('#u').value.trim(),k=$('#k').value.trim();if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(u)||!k)return vSetup('주소는 https://script.google.com/ 으로 시작해야 하고, 열쇠도 넣어야 해요.');C={u,k};localStorage.setItem('mon_cfg',JSON.stringify(C));localStorage.setItem('hy_nolog','1');load()};
+}
+
+async function load(){
+  if(!C.u||!C.k)return vSetup();
+  if(busy)return;busy=true;
+  try{const r=await fetch(C.u+(C.u.includes('?')?'&':'?')+'key='+encodeURIComponent(C.k),{cache:'no-store'});const j=await r.json();
+    if(!j.ok){ERR='열쇠가 맞지 않아요. 연결 설정을 확인해 주세요.'}else{R=j.rows.filter(x=>x[0]>0).sort((a,b)=>a[0]-b[0]);ERR='';AT=Date.now()}}
+  catch(e){ERR='기록을 불러오지 못했어요. 인터넷 연결을 확인하거나, Apps Script 배포의 액세스가 ‘모든 사용자’인지 확인해 주세요.'}
+  busy=false;draw();
+}
+
+function draw(){
+  if(!R){app.innerHTML=`<h1>공부 체크</h1>${ERR?`<div class="paper err">${ERR}</div><button class="btn" id="cfg">연결 설정</button>`:'<p class="s">불러오는 중…</p>'}`;const c=$('#cfg');if(c)c.onclick=()=>vSetup();return}
+  const now=new Date(),tk=dk(now),SUB=['국어','영어'];
+  const by=(d,s)=>R.filter(r=>dk(r[0])===d&&r[1]===s);
+  const last=R.length?R[R.length-1]:null,live=last&&Date.now()-last[0]<10*6e4;
+  const dd=Math.round((new Date(2026,11,7)-new Date(now.toDateString()))/864e5);
+  const exam=dd>0?`기말고사까지 D-${dd}`:dd>=-2?'기말고사 기간':'';
+  // 오늘
+  const today=SUB.map(s=>{const t=dayStat(by(tk,s));return`<div class="paper subj ${s==='영어'?'en':''}"><h3>${s}<span class="s">${t.last?'마지막 '+hm(t.last):''}</span></h3>${t.min||t.n||t.mk.length?`<div class="big">${t.min}<small>분쯤</small></div>
+    <dl class="kv"><dt>문제</dt><dd>${t.n}개 풀고 ${t.ok}개 맞힘${t.n?` (${Math.round(t.ok/t.n*100)}%)`:''}</dd>${t.les.length?`<dt>개념</dt><dd>${t.les.map(esc).join(', ')}</dd>`:''}${t.dr.length?`<dt>드릴</dt><dd>${t.dr.map(r=>esc(r[3])+' '+esc(r[4])).join(', ')}</dd>`:''}${t.mk.length?`<dt>모의고사</dt><dd>${t.mk.map(r=>`<b>${esc(r[3])} ${esc(r[4])}</b>`).join(', ')}</dd>`:''}</dl>`:'<p class="none">아직 기록이 없어요.</p>'}</div>`}).join('');
+  // 최근 7일
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(now);d.setDate(d.getDate()-i);return d});
+  const st=days.map(d=>SUB.map(s=>dayStat(by(dk(d),s)))),mx=Math.max(30,...st.map(x=>x[0].min+x[1].min));
+  const week=`<table><tr><th>날짜</th><th>국어</th><th>영어</th><th style="width:30%">시간</th></tr>${days.map((d,i)=>{const[a,b]=st[i];const cell=x=>x.min||x.n||x.mk.length?`${x.min}분 · ${x.n}문제${x.mk.length?'<br><small>모의 '+x.mk.map(r=>esc(r[4])).join(', ')+'</small>':''}`:'<span class="s">-</span>';return`<tr><td class="n">${md(d)} (${WD[d.getDay()]})${i===0?' <small>오늘</small>':''}</td><td class="n">${cell(a)}</td><td class="n">${cell(b)}</td><td><div class="bar"><i style="width:${a.min/mx*100}%;background:var(--ko)"></i><i style="width:${b.min/mx*100}%;background:var(--en)"></i></div></td></tr>`}).join('')}</table>`;
+  // 모의고사
+  const mk=R.filter(r=>r[2]==='모의고사');
+  const mock=mk.length?`<table><tr><th>날짜</th><th>과목</th><th>시험</th><th>점수</th></tr>${mk.slice().reverse().map(r=>`<tr><td class="n">${md(r[0])} ${hm(r[0])}</td><td>${chip(r[1])}</td><td>${esc(r[3])}<br><small class="s">${esc(r[5])}</small></td><td class="n"><b>${esc(r[4])}</b></td></tr>`).join('')}</table>`:'<p class="none">아직 푼 모의고사가 없어요.</p>';
+  // 유형별 정답률
+  const sk={};R.filter(r=>r[2]==='문제').forEach(r=>{const k=r[1]+'|'+r[3],o=sk[k]||(sk[k]={s:r[1],n:r[3],t:0,ok:0,re:[]});o.t++;if(r[4]==='맞음')o.ok++;o.re.push(r[4]==='맞음'?1:0)});
+  const sks=Object.values(sk).filter(o=>o.t>=3).sort((a,b)=>a.ok/a.t-b.ok/b.t);
+  const skill=sks.length?`<table><tr><th>과목</th><th>유형</th><th>정답률</th><th>최근 5번</th></tr>${sks.map(o=>{const r=Math.round(o.ok/o.t*100),r5=o.re.slice(-5);return`<tr><td>${chip(o.s)}</td><td>${esc(o.n)}</td><td class="n"><span class="rate ${r<60?'low':''}">${r}%</span> <small class="s">${o.ok}/${o.t}</small></td><td class="n">${r5.map(x=>x?'○':'△').join(' ')}</td></tr>`}).join('')}</table><p class="s" style="margin:8px 0 0">3번 이상 푼 유형만 보여요. 정답률이 낮은 유형이 위에 있어요. △는 다시 풀 문제예요.</p>`:'<p class="none">문제를 더 풀면 유형별 정답률이 보여요.</p>';
+  // 최근 활동
+  const feed=R.slice(-40).reverse().map(r=>`<li><time>${dk(r[0])===tk?hm(r[0]):md(r[0])+' '+hm(r[0])}</time>${chip(r[1])}<span>${esc(r[2])} · ${esc(r[3])}</span><span class="r ${r[4]==='다시'?'again':''}">${esc(r[4])}</span></li>`).join('');
+  app.innerHTML=`<div class="top"><h1>공부 체크</h1>${exam?`<span class="tag">${exam}</span>`:''}</div>
+  <div class="live"><span class="dot ${live?'on':''}"></span><span>${last?(live?'<b>지금 공부 중</b> · ':'마지막 공부 ')+ago(last[0])+` (${esc(last[1])} ${esc(last[2])})`:'아직 받은 기록이 없어요. 아이 휴대폰에서 앱을 한 번 열어 보세요.'}</span></div>
+  <p class="s">${hm(AT)}에 새로 불러옴 · 1분마다 자동으로 새로고침 <button class="btn" id="re" style="min-height:34px;padding:2px 10px;margin-left:6px">지금 새로고침</button></p>
+  ${ERR?`<div class="paper err">${ERR}</div>`:''}
+  <h2>오늘</h2><div class="two">${today}</div>
+  <h2>최근 7일</h2><div class="paper">${week}<p class="s" style="margin:8px 0 0">시간은 문제를 푼 시각으로 어림한 값이에요. 10분 넘게 쉬면 따로 셉니다.</p></div>
+  <h2>모의고사 점수</h2><div class="paper">${mock}</div>
+  <h2>유형별 정답률</h2><div class="paper">${skill}</div>
+  <h2>최근 활동</h2><div class="paper">${feed?`<ul class="feed">${feed}</ul>`:'<p class="none">기록이 없어요.</p>'}</div>
+  <p class="s" style="margin-top:24px">기록은 보호자 구글 시트에 저장돼요. 이 휴대폰에서는 국어·영어 앱 기록을 보내지 않아요 (${localStorage.getItem('hy_nolog')?'꺼짐':'켜짐'}).<br><button class="btn" id="cfg" style="margin-top:8px">연결 설정</button></p>`;
+  $('#re').onclick=load;$('#cfg').onclick=()=>vSetup();
+}
+load();setInterval(()=>{if(!document.hidden&&R)load()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&R&&Date.now()-AT>30000)load()});
+</script></body></html>
